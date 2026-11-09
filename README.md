@@ -17,6 +17,22 @@ Built-in agent adapters currently support `Claude Code`, `Codex`, `Gemini`, `Kim
 - switch agents manually or automatically when a rate limit is detected
 - recover and inspect session state from on-disk journal data
 
+## Beyond text
+
+These are off until you turn them on under `[features]` in `~/.relay/config.toml`:
+
+| Feature | Flag | What it does | Guide |
+| --- | --- | --- | --- |
+| Images | `attachments` | Screenshots and designs stay with the session, reach every turn and every handoff, and each agent is told which images it can actually see. | [docs/attachments.md](docs/attachments.md) |
+| Pinned memory | `pinned_memory` | Constraints, paths not to touch, and settled decisions go at the top of every prompt and handoff, for every agent. Agents can propose entries; you accept them. | [docs/memory.md](docs/memory.md) |
+| Task graphs | `task_graphs` | Split a job into steps with dependencies; subagents run them in parallel, each in its own copy of the repo, and pass results along. | [docs/task-graphs.md](docs/task-graphs.md) |
+| Capability routing | `capability_routing` | Pick agents by what they can verifiably do (`relay capabilities --needs vision`). | [Commands](#session-management) |
+| Race scoring | `race_scoring` | Measure race candidates with your own tests, lint, and build. | [Race](#use-race-for-parallel-work-with-enforced-delegation) |
+| MCP server | `mcp_server` | Let Claude Code, Codex, or Cursor drive Relay as MCP tools (`relay install --mcp`). | [docs/mcp.md](docs/mcp.md) |
+
+The desktop app covers the same ground; [docs/parity-exemptions.md](docs/parity-exemptions.md)
+lists what is still terminal-only.
+
 ## Installation
 
 Python 3.11 or newer is required.
@@ -321,7 +337,7 @@ If an agent was working outside of Relay and needs to hand off, open a new termi
 
 ### Task graphs
 
-Behind the `task_graphs` feature (`task_graphs = true` under `[features]` in `~/.relay/config.toml`).
+Behind the `task_graphs` feature (`task_graphs = true` under `[features]` in `~/.relay/config.toml`). How to write and run one: [docs/task-graphs.md](docs/task-graphs.md).
 
 | Command | Description |
 | --- | --- |
@@ -475,6 +491,11 @@ Metrics emitted (Prometheus naming; OTLP uses dotted equivalents):
 | `agent_relay_turns_total`                     | counter | `agent`, `result` (`success`, `error`)                                   |
 | `agent_relay_session_active`                  | gauge   | —                                                                        |
 | `agent_relay_sessions_total`                  | gauge   | `status`                                                                 |
+
+The scrape also carries series for attachments, capability routing, pinned
+memory, task graphs, race scoring, and MCP calls (`relay metrics --features`
+shows them too); [`docs/performance.md`](docs/performance.md#feature-metrics)
+lists them, with budgets and starter alerts.
 
 ### Alerts
 
