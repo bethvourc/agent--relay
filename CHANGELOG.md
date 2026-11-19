@@ -9,6 +9,70 @@ Releases and downloadable artifacts live on the
 
 ## [Unreleased]
 
+### Added (experimental, off by default)
+
+Six features ship turned off. Each is turned on in `~/.relay/config.toml`:
+
+```toml
+[features]
+attachments = true
+```
+
+or for one shell with `AGENT_RELAY_FEATURE_<NAME>=1` (for example
+`AGENT_RELAY_FEATURE_ATTACHMENTS=1`). Setting it back to `false` turns it off
+again without deleting anything; see
+[`docs/runbooks/multimodal-rollback.md`](docs/runbooks/multimodal-rollback.md).
+`/diagnose` shows which are on and where each was set. They are suggested in
+this order, because each one builds on the ones before it.
+
+- **Images in sessions (`attachments`).** Attach screenshots with
+  `relay run --attach`, by dropping or pasting into the REPL, or in the
+  desktop composer. Relay checks each file's real format (PNG, JPEG, GIF,
+  WebP), strips location and other metadata, and stores it once per
+  repository. Each agent gets the image in the way it can read it, and a
+  handoff carries the images to the next agent.
+  [`docs/attachments.md`](docs/attachments.md)
+- **Capability routing (`capability_routing`).** Handoffs and task-graph
+  steps pass over agents that can't do the work, such as an agent that can't
+  view images when the session has some, and say why. `relay race --needs`
+  warns about lineup agents that fall short.
+  `relay capabilities` shows what each agent can do, with the CLI version it
+  was checked against.
+- **Pinned memory (`pinned_memory`).** Pin facts and constraints for a
+  repository or session (`/memory add`, or the desktop Memory panel). They
+  reach every agent's prompt, handoff, and race within a token budget.
+  Agents may suggest entries; nothing is pinned until you accept it.
+  [`docs/memory.md`](docs/memory.md)
+- **Task graphs (`task_graphs`).** `relay graph run` splits a job into steps
+  that run as subagents, several at once, each in its own worktree. Results
+  flow to the steps that wait on them. A graph survives Relay quitting and
+  resumes without running a finished step again. Steps spend real quota; the
+  defaults are 2 at once, 10 turns, and 30 minutes.
+  [`docs/task-graphs.md`](docs/task-graphs.md)
+- **Race scoring (`race_scoring`).** After a race, Relay runs the test, lint,
+  and build commands you configure in each candidate's worktree. It ranks the
+  candidates with the reasons shown, and can ask a judge agent for a second
+  opinion. The ranking is advice; you still choose.
+- **Relay as an MCP server (`mcp_server`).** MCP clients (Claude Code, Codex,
+  Cursor) can read sessions, limits, memory, images, and graphs, propose
+  memory, and run graphs. Each client gets its own token with `read`,
+  `propose`, or `run` scopes. `relay install --mcp` shows the change to each
+  client's config before writing it. [`docs/mcp.md`](docs/mcp.md)
+- **Metrics for these features.** `relay metrics --features`, Prometheus and
+  OTLP series (`agent_relay_attachments_*`, `agent_relay_taskgraph_*`, and
+  others), and `/diagnose` warnings for refused-image spikes, unreadable step
+  results, and stuck graphs. Starter alerts are in
+  [`docs/performance.md`](docs/performance.md).
+
+### Known limitations
+
+- What each agent can see was last checked on 2026-10-10. Claude Code and
+  Gemini have released newer CLI versions since then, and Kimi Code and
+  OpenCode have never been checked, so Relay sends those two a text note in
+  place of an image. `relay capabilities` marks the out-of-date rows.
+- The desktop app gets these features only from a local build until signed,
+  notarized releases with updates are ready.
+
 ## [0.7.7] - 2026-08-12
 
 ### Added
