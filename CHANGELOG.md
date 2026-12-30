@@ -9,6 +9,8 @@ Releases and downloadable artifacts live on the
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-30
+
 ### Added (experimental, off by default)
 
 Six features ship turned off. Each is turned on in `~/.relay/config.toml`:
@@ -64,14 +66,21 @@ this order, because each one builds on the ones before it.
   results, and stuck graphs. Starter alerts are in
   [`docs/performance.md`](docs/performance.md).
 
+### Security
+
+- Dependencies updated to clear every open advisory, including critical ones
+  in `h11` and `brotli`.
+- Proxy mode (`agent-relay-tool[proxy]`) now needs Python 3.12 or newer. Every
+  `mitmproxy` release with current security fixes requires 3.12, so on 3.11
+  the extra installs nothing. The rest of Relay still runs on 3.11.
+
 ### Known limitations
 
-- What each agent can see was last checked on 2026-10-10. Claude Code and
-  Gemini have released newer CLI versions since then, and Kimi Code and
-  OpenCode have never been checked, so Relay sends those two a text note in
-  place of an image. `relay capabilities` marks the out-of-date rows.
-- The desktop app gets these features only from a local build until signed,
-  notarized releases with updates are ready.
+- What each agent can see was checked on 2026-12-30 against Claude Code
+  2.1.358, Codex 0.180.0, and Gemini (`agy`) 1.6.5. Kimi Code and OpenCode
+  have never been checked, so Relay sends those two a text note in place of an
+  image. `relay capabilities` marks rows that go out of date.
+- The desktop app carries these features from Agent Relay Desktop 0.2.0.
 
 ## [0.7.7] - 2026-08-12
 
@@ -583,7 +592,8 @@ this order, because each one builds on the ones before it.
 - Status / dashboard rendering for inspecting sessions from the CLI.
 - Migration path from legacy session files into v2 sessions.
 
-[Unreleased]: https://github.com/bethvourc/agent--relay/compare/v0.7.7...HEAD
+[Unreleased]: https://github.com/bethvourc/agent--relay/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/bethvourc/agent--relay/releases/tag/v0.8.0
 [0.7.7]: https://github.com/bethvourc/agent--relay/releases/tag/v0.7.7
 [0.7.6]: https://github.com/bethvourc/agent--relay/releases/tag/v0.7.6
 [0.7.5]: https://github.com/bethvourc/agent--relay/releases/tag/v0.7.5
